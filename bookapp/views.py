@@ -9,12 +9,19 @@ from bookapp.models import Author, Book
 
 from rest_framework.viewsets import ModelViewSet
 
-from bookapp.serializers import AuthorSerializer, BookSerializer
+from bookapp.serializers import AuthorSerializer, BookSerializer, CustomTokenSerializer, RegisterSerializer
 from django.db.models.functions import Lower
 from rest_framework.pagination import PageNumberPagination
 from rest_framework import generics
+from rest_framework_simplejwt.views import TokenObtainPairView
 
 # Create your views here.
+class CustomTokenView(TokenObtainPairView):
+    serializer_class = CustomTokenSerializer
+
+class RegisterView(generics.CreateAPIView):
+    serializer_class = RegisterSerializer
+
 class BookPagination(PageNumberPagination):
     page_size = 5
     page_size_query_param = 'page_size'

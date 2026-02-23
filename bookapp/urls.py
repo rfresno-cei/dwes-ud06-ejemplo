@@ -5,6 +5,7 @@ from django.contrib.auth.views import LoginView, LogoutView
 from bookapp import views
 
 from rest_framework.routers import DefaultRouter
+from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 router = DefaultRouter(trailing_slash=False)
 router.register("books", views.BookViewSet)
@@ -21,5 +22,8 @@ urlpatterns = [
     path('logout', LogoutView.as_view(), name='logout'),
     #path('api/', include(router.urls))
     path('api/books', views.BookListCreateView.as_view(), name="books_api"),
-    path('api/books/<int:pk>', views.BookRUDView.as_view(), name="books_rud")
+    path('api/books/<int:pk>', views.BookRUDView.as_view(), name="books_rud"),
+    path('api/register', views.RegisterView.as_view(), name="api_register"),
+    path('api/login', views.CustomTokenView.as_view(), name="api_login"),
+    path('api/refresh', TokenRefreshView.as_view(), name="api_refresh")
 ]
