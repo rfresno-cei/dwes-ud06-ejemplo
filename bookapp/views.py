@@ -14,6 +14,7 @@ from django.db.models.functions import Lower
 from rest_framework.pagination import PageNumberPagination
 from rest_framework import generics
 from rest_framework_simplejwt.views import TokenObtainPairView
+from rest_framework.permissions import IsAuthenticated
 
 # Create your views here.
 class CustomTokenView(TokenObtainPairView):
@@ -30,6 +31,7 @@ class BookPagination(PageNumberPagination):
 class BookListCreateView(generics.ListCreateAPIView):
     queryset = Book.objects.all()
     serializer_class = BookSerializer
+    permission_classes = [IsAuthenticated]
 
 class BookRUDView(generics.RetrieveUpdateDestroyAPIView):
     queryset = Book.objects.all()
