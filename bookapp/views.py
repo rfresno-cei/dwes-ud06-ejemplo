@@ -5,9 +5,47 @@ from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 
 from bookapp.forms import BookForm
-from bookapp.models import Book
+from bookapp.models import Author, Book
+
+from rest_framework.viewsets import ModelViewSet
+
+from bookapp.serializers import AuthorSerializer, BookSerializer
+from django.db.models.functions import Lower
+from rest_framework.pagination import PageNumberPagination
+from rest_framework import generics
 
 # Create your views here.
+class BookPagination(PageNumberPagination):
+    page_size = 5
+    page_size_query_param = 'page_size'
+    max_page_size = 50
+
+class BookListCreateView(generics.ListCreateAPIView):
+    queryset = Book.objects.all()
+    serializer_class = BookSerializer
+
+class BookRUDView(generics.RetrieveUpdateDestroyAPIView):
+    queryset = Book.objects.all()
+    serializer_class = BookSerializer
+
+class BookViewSet(ModelViewSet):
+    queryset = Book.objects.all()
+    serializer_class = BookSerializer
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        query = self.request.GET.get('q')
+        if query:
+            queryset = queryset.filter(title__icontains=query)
+        sort = self.request.GET.get('sort', 'title')
+        if sort in ['title', 'pages', 'rating', 'status']:
+            queryset = queryset.order_by(Lower(sort))
+        return queryset
+
+class AuthorViewSet(ModelViewSet):
+    queryset = Author.objects.all()
+    serializer_class = AuthorSerializer
+
 class BookCreate(PermissionRequiredMixin, CreateView):
     permission_required='bookapp.add_book'
     model = Book

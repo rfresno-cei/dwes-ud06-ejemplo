@@ -1,8 +1,14 @@
 from django.contrib import admin
-from django.urls import path
+from django.urls import include, path
 from django.contrib.auth.views import LoginView, LogoutView
 
 from bookapp import views
+
+from rest_framework.routers import DefaultRouter
+
+router = DefaultRouter(trailing_slash=False)
+router.register("books", views.BookViewSet)
+router.register("authors", views.AuthorViewSet)
 
 urlpatterns = [
     path('form', views.BookCreate.as_view(), name='form'),
@@ -12,5 +18,8 @@ urlpatterns = [
     path('<int:pk>/detail', views.BookDetail.as_view(), name='book_detail'),
     path('register', views.register, name='register'),
     path('login', LoginView.as_view(template_name = 'bookapp/form.html', redirect_authenticated_user = True), name='login'),
-    path('logout', LogoutView.as_view(), name='logout')
+    path('logout', LogoutView.as_view(), name='logout'),
+    #path('api/', include(router.urls))
+    path('api/books', views.BookListCreateView.as_view(), name="books_api"),
+    path('api/books/<int:pk>', views.BookRUDView.as_view(), name="books_rud")
 ]
